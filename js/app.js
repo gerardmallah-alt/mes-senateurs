@@ -279,5 +279,10 @@ if (CAP.SystemBars) { syncStatusBar(); setTimeout(syncStatusBar, 800); addEventL
 
 // Pas de service worker dans un cadre (hébergement claude.ai, où il est refusé) ni dans l'app Android (fichiers déjà locaux).
 if ("serviceWorker" in navigator && location.protocol.startsWith("http") && window.self === window.top && !window.Capacitor) {
-  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  // Quand une nouvelle version du site s'installe, on recharge une fois pour l'afficher tout de suite
+  // (pas au tout premier chargement, où aucune ancienne version n'était active).
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {}));
 }

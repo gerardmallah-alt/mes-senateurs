@@ -1,5 +1,9 @@
-// Service worker : met l'application et les vignettes en cache pour un usage hors-ligne.
-const CACHE = "mes-senateurs-v3";
+// Service worker : garde une copie de l'app pour l'utiliser hors connexion.
+// - Pages, scripts, styles et données : d'abord le réseau (on voit toujours la dernière version publiée),
+//   la copie ne sert que sans connexion.
+// - Photos et icônes : d'abord la copie (elles changent rarement), le réseau sinon.
+// CACHE est remplacé automatiquement à chaque publication par scripts/build_pages.sh.
+const CACHE = "mes-senateurs-20261208084125";
 const PRECACHE = [
  "./",
  "index.html",
@@ -68,10 +72,13 @@ const PRECACHE = [
 ];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+const put = (req, res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; };
 self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => {
-    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
-    return res;
-  })));
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  const isMedia = /\/(photos|icons)\//.test(url.pathname);
+  e.respondWith(isMedia
+    ? caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => put(e.request, res)))
+    : fetch(e.request, { cache: "no-cache" }).then((res) => put(e.request, res))
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || caches.match("index.html"))));
 });
