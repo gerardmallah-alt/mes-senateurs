@@ -1,5 +1,5 @@
 {
- "version": "2026-12-09T07:40:48Z",
+ "version": "2026-12-10T18:20:06Z",
  "provinces": [
   "Batha",
   "Bahr el Gazel",
@@ -53,7 +53,7 @@
   {
    "id": "abakar-mallah-mourcha",
    "nom": "Abakar Mallah Mourcha",
-   "nom_ar": "",
+   "nom_ar": "أبكر ملاح مورشا",
    "genre": "M",
    "titre": "Sénateur",
    "province": "Lac",
@@ -62,9 +62,9 @@
    "bio": "",
    "bio_ar": "",
    "lien": "",
-   "photo": "",
-   "vignette": "",
-   "source": "",
+   "photo": "photos/abakar-mallah-mourcha.jpg",
+   "vignette": "photos/thumbs/abakar-mallah-mourcha.jpg",
+   "source": "data-src/photos/abakar-mallah-mourcha.jpg",
    "parti": "MPS",
    "profession": "Administrateur civil",
    "diplome": "DEA en administration option institutions financières",
